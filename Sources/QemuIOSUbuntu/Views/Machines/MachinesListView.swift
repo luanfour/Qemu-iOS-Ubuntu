@@ -60,11 +60,13 @@ public struct MachinesListView: View {
         .sheet(isPresented: $isShowingNewVM) {
             VMEditorView()
         }
-        .sheet(isPresented: $isShowingISOPicker) {
-            DocumentPickerView(contentTypes: [.isoDiskImage, .data]) { urls in
-                if let url = urls.first {
-                    vmManagerVM.importISO(from: url)
-                }
+        .fileImporter(
+            isPresented: $isShowingISOPicker,
+            allowedContentTypes: [.isoDiskImage, .diskImage, .data],
+            allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result, let url = urls.first {
+                vmManagerVM.importISO(from: url)
             }
         }
         .sheet(isPresented: $isShowingImportVMPicker) {
