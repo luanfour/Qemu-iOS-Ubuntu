@@ -7,9 +7,9 @@
 	<key>CFBundleDisplayName</key>
 	<string>Qemu-iOS-Ubuntu</string>
 	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
+	<string>QemuIOSUbuntu</string>
 	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<string>com.luanquaresma.qemu-ios-ubuntu</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
