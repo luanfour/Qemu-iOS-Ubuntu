@@ -162,9 +162,16 @@ public final class VMManagerViewModel: ObservableObject {
     // MARK: - Importação de ISO
 
     public func importISO(from url: URL) {
+        // Abre o acesso security-scoped já, antes de qualquer await: se esperar
+        // a Task começar, o iOS pode revogar o acesso ao arquivo escolhido e a
+        // importação falha em silêncio.
+        let isAccessing = url.startAccessingSecurityScopedResource()
         isImportingISO = true
         Task {
-            defer { isImportingISO = false }
+            defer {
+                isImportingISO = false
+                if isAccessing { url.stopAccessingSecurityScopedResource() }
+            }
             do {
                 let imported = try await storageService.importISO(from: url)
                 isos.append(imported)
