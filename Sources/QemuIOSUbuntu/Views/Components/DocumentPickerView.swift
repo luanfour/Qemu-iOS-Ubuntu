@@ -40,15 +40,27 @@ public struct DocumentPickerView: UIViewControllerRepresentable {
         }
 
         public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-            onPick(urls)
+            // O picker é exibido dentro de um `.sheet` do SwiftUI; sem fechar
+            // explicitamente, tocar em um arquivo não fecha o seletor e a
+            // importação fica escondida atrás dele (parece que "não vai").
+            controller.dismiss(animated: true) { [onPick] in
+                onPick(urls)
+            }
+        }
+
+        public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            controller.dismiss(animated: true)
         }
     }
 }
 
 public extension UTType {
-    /// Tipo UTType para imagens `.iso` (fallback seguro além de `public.iso-image` / `.data`).
+    /// Tipo UTType para imagens `.iso`.
+    /// Usa o identificador de sistema `public.iso-image`: `UTType(filenameExtension:)`
+    /// pode gerar um tipo dinâmico que não casa com o tipo real dos arquivos `.iso`
+    /// no app Arquivos, deixando a ISO não selecionável no picker.
     static var isoDiskImage: UTType {
-        UTType(filenameExtension: "iso") ?? .data
+        UTType("public.iso-image") ?? UTType(filenameExtension: "iso") ?? .data
     }
 
     /// Tipo UTType para pacotes `.qemuvm` (diretórios exportados).
