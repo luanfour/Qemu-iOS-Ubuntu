@@ -194,11 +194,13 @@ public struct VMEditorView: View {
                     }
                 }
             }
-            .sheet(isPresented: $isShowingISOPicker) {
-                DocumentPickerView(contentTypes: [.isoDiskImage, .data]) { urls in
-                    if let first = urls.first {
-                        vmManagerVM.importISO(from: first)
-                    }
+            .fileImporter(
+                isPresented: $isShowingISOPicker,
+                allowedContentTypes: [.isoDiskImage, .diskImage, .data],
+                allowsMultipleSelection: false
+            ) { result in
+                if case .success(let urls) = result, let first = urls.first {
+                    vmManagerVM.importISO(from: first)
                 }
             }
         }
