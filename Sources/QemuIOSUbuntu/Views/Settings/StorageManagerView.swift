@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tela dedicada de gerenciamento de armazenamento: exibe espaço usado por VMs, ISOs, snapshots
 /// e espaço livre no iPhone/iPad, além de ações de limpeza e exportação.
@@ -118,13 +119,15 @@ public struct StorageManagerView: View {
         .onAppear {
             settingsVM.refreshStorage()
         }
-        .sheet(isPresented: $isShowingISOPicker) {
-            DocumentPickerView(contentTypes: [.isoDiskImage, .data]) { urls in
-                if let url = urls.first {
-                    vmManagerVM.importISO(from: url)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                        settingsVM.refreshStorage()
-                    }
+        .fileImporter(
+            isPresented: $isShowingISOPicker,
+            allowedContentTypes: [.isoDiskImage, .diskImage, .data],
+            allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result, let url = urls.first {
+                vmManagerVM.importISO(from: url)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    settingsVM.refreshStorage()
                 }
             }
         }
